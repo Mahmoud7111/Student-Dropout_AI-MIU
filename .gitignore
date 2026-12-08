@@ -1,0 +1,25 @@
+# Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Raw data is never committed: share the CSVs with teammates directly.
+# It stays ignored so it cannot leak if the repo is ever made public.
+data/raw/*
+!data/raw/.gitkeep
+
+# Fitted models / masks (regenerate, or share directly with the team)
+outputs/models/*
+!outputs/models/.gitkeep
+*.joblib
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
