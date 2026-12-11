@@ -1,0 +1,39 @@
+,train_nulls,test_nulls,train_null_pct
+Admission grade,146,26,4.13
+Mother's occupation,144,35,4.07
+Father's occupation,136,43,3.84
+Previous qualification (grade),121,32,3.42
+Curricular units 1st sem (grade),117,21,3.31
+Curricular units 2nd sem (grade),111,34,3.14
+Age at enrollment,106,28,3.0
+Mother's qualification,106,26,3.0
+Father's qualification,106,24,3.0
+Debtor,78,12,2.2
+Tuition fees up to date,75,15,2.12
+Scholarship holder,70,12,1.98
+Unemployment rate,69,11,1.95
+Gender,68,10,1.92
+Curricular units 1st sem (approved),0,0,0.0
+Course,0,0,0.0
+Application order,0,0,0.0
+Application mode,0,0,0.0
+Curricular units 1st sem (without evaluations),0,0,0.0
+Curricular units 1st sem (credited),0,0,0.0
+Curricular units 1st sem (enrolled),0,0,0.0
+Curricular units 1st sem (evaluations),0,0,0.0
+Educational special needs,0,0,0.0
+Displaced,0,0,0.0
+Curricular units 2nd sem (without evaluations),0,0,0.0
+Daytime/evening attendance,0,0,0.0
+Curricular units 2nd sem (evaluations),0,0,0.0
+Curricular units 2nd sem (approved),0,0,0.0
+Curricular units 2nd sem (credited),0,0,0.0
+Curricular units 2nd sem (enrolled),0,0,0.0
+International,0,0,0.0
+Marital status,0,0,0.0
+GDP,0,0,0.0
+Inflation rate,0,0,0.0
+Nacionality,0,0,0.0
+Previous qualification,0,0,0.0
+Target,0,0,0.0
+id,0,0,0.0
