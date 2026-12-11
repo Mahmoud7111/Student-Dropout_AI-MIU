@@ -10,6 +10,7 @@ Usage (from the project root, with the virtual environment active):
 
 from __future__ import annotations
 
+import argparse
 import csv
 import importlib.util
 import sys
@@ -139,17 +140,17 @@ def check_folders() -> None:
             fail(f"missing folder: {folder}")
 
 
-def check_data() -> None:
+def check_data(data_dir: Path) -> None:
     print("\nData")
-    missing = [name for name in DATA_FILES if not (ROOT / "data" / "raw" / name).is_file()]
+    missing = [name for name in DATA_FILES if not (data_dir / name).is_file()]
     if missing:
         for name in missing:
-            fail(f"missing file: data/raw/{name}")
+            fail(f"missing file: {data_dir / name}")
         return
 
-    train_header, train_rows = read_csv(ROOT / "data/raw/train.csv")
-    test_header, test_rows = read_csv(ROOT / "data/raw/test.csv")
-    sample_header, sample_rows = read_csv(ROOT / "data/raw/sample_submission.csv")
+    train_header, train_rows = read_csv(data_dir / "train.csv")
+    test_header, test_rows = read_csv(data_dir / "test.csv")
+    sample_header, sample_rows = read_csv(data_dir / "sample_submission.csv")
 
     if len(train_rows) == 3539 and len(train_header) == 38:
         ok(f"train.csv: {len(train_rows)} rows x {len(train_header)} columns")
@@ -206,11 +207,21 @@ def check_data() -> None:
 
 
 def main() -> int:
-    print(f"Project root: {ROOT}\n")
+    parser = argparse.ArgumentParser(description="Verify the project environment, data and folders.")
+    parser.add_argument(
+        "--data-dir",
+        default="data/raw",
+        help="directory containing train.csv/test.csv/sample_submission.csv (default: data/raw)",
+    )
+    args = parser.parse_args()
+    data_dir = (ROOT / args.data_dir).resolve()
+
+    print(f"Project root: {ROOT}")
+    print(f"Data directory: {data_dir}\n")
     check_python()
     check_packages()
     check_folders()
-    check_data()
+    check_data(data_dir)
 
     print()
     if failures:

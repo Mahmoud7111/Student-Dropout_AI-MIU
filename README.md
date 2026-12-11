@@ -1,5 +1,7 @@
 # Student Dropout & Academic Success Prediction
 
+[![CI](https://github.com/Mahmoud7111/Student-Dropout_AI-MIU/actions/workflows/ci.yml/badge.svg)](https://github.com/Mahmoud7111/Student-Dropout_AI-MIU/actions/workflows/ci.yml)
+
 AI course team project + Kaggle competition. Three-class classification
 (`Graduate` / `Dropout` / `Enrolled`) on 3,539 labelled students, with 885 unlabelled
 test students.
@@ -11,6 +13,7 @@ final lecture week, so it must be ready first.
 |---|---|
 | [`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) | Full step-by-step plan, decisions, checklists |
 | [`TEAM_SPLIT.md`](TEAM_SPLIT.md) | Who owns what (5 devs, Phase 1 + Phase 2) |
+| [`AGENTS.md`](AGENTS.md) | Rules and contracts for AI coding agents |
 | [`docs/About the Project.md`](docs/About%20the%20Project.md) | Official brief, column dictionary, requirements |
 
 ## Setup
@@ -111,6 +114,32 @@ Check inside the notebook that the kernel is the venv: `import sys; print(sys.ex
   hand-written list.
 - One environment per project, not one global environment for every course.
 
+## Checks (CI)
+
+GitHub Actions runs on every push/PR to `main` (see `.github/workflows/ci.yml`):
+
+- **Repo + notebook hygiene** — no tracked raw data, models or checkpoints; required files;
+  no magics/`!pip`/`display()`; no error outputs; ordered execution counts.
+- **Lint** — `ruff check .` over Python files and notebook code cells.
+- **Schema contract** — generates a synthetic fixture and runs `setup_check.py`.
+- **Pipeline smoke** — automatically runs `python pipeline.py --smoke` on synthetic data and
+  validates the submission once `pipeline.py` exists (skipped until then).
+
+Run the same checks locally:
+
+```powershell
+pip install -r requirements-dev.txt
+python scripts/check_repo.py
+python scripts/check_notebooks.py
+ruff check .
+python setup_check.py
+```
+
+`python scripts/make_fixture.py` creates **synthetic** CSVs with the real schema for CI and
+smoke tests. It refuses to overwrite existing data unless `--force`, and synthetic data must
+never be used for reported metrics or Kaggle submissions. CI never sees the real data, so
+accuracy and leakage checks stay manual.
+
 ## Layout
 
 ```
@@ -118,10 +147,21 @@ Student-Dropout_AI-MIU/
 ├── README.md
 ├── PROJECT_GUIDE.md
 ├── TEAM_SPLIT.md
+├── AGENTS.md                          # rules and contracts for AI agents
 ├── requirements.txt
+├── requirements-dev.txt               # ruff (developer/CI tooling)
+├── pyproject.toml                     # ruff configuration
 ├── .gitignore
 ├── setup_check.py                     # verifies env + data, writes no project output
 ├── pipeline.py                        # created later, exported from the notebooks
+├── .github/
+│   └── workflows/
+│       └── ci.yml                     # CI pipeline
+├── scripts/
+│   ├── check_repo.py                  # tracked-file / ignore-rule hygiene
+│   ├── check_notebooks.py             # nbformat, script-safety, output policy
+│   ├── make_fixture.py                # synthetic CSVs for CI (never for metrics)
+│   └── check_submission.py            # validates the newest submission file
 ├── data/
 │   └── raw/                           # CSVs, git-ignored (never edit)
 ├── notebooks/

@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  MPLBACKEND: Agg
+
+jobs:
+  hygiene:
+    name: Repo + notebook hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Repository hygiene
+        run: python scripts/check_repo.py
+      - name: Notebook structure and script safety
+        run: python scripts/check_notebooks.py
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dev tools
+        run: pip install -r requirements-dev.txt
+      - name: Ruff
+        run: ruff check .
+      - name: Byte-compile Python files
+        run: |
+          python -m compileall -q setup_check.py scripts
+          if [ -f pipeline.py ]; then python -m compileall -q pipeline.py; fi
+
+  contract:
+    name: Schema contract on synthetic data
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install project dependencies
+        run: pip install -r requirements.txt
+      - name: Generate synthetic fixture
+        run: python scripts/make_fixture.py
+      - name: Verify environment and schema
+        run: python setup_check.py
+
+  detect-pipeline:
+    name: Detect pipeline.py
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      exists: ${{ steps.check.outputs.exists }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: |
+          if [ -f pipeline.py ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Smoke test skipped::pipeline.py does not exist yet."
+          fi
+
+  smoke:
+    name: Pipeline smoke test
+    needs: detect-pipeline
+    if: needs.detect-pipeline.outputs.exists == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install project dependencies
+        run: pip install -r requirements.txt
+      - name: Generate synthetic fixture
+        run: python scripts/make_fixture.py
+      - name: Run pipeline in smoke mode
+        run: python pipeline.py --smoke
+      - name: Validate submission file
+        run: python scripts/check_submission.py
+      - name: Upload smoke artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-artifacts
+          path: |
+            outputs/results
+            outputs/figures
+            outputs/submissions
+          if-no-files-found: ignore
+          retention-days: 3
